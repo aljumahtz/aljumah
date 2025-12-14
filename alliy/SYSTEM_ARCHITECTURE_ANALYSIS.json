@@ -1,0 +1,1217 @@
+{
+  "project": "Aljumahtz School Website",
+  "language": "PHP 7+",
+  "framework": "Vanilla PHP (Custom)",
+  "database": "MySQL/MariaDB",
+  "analyzed_date": "2025-12-14",
+  "system_overview": {
+    "description": "Aljumahtz is a school management system featuring a public-facing website with user registration/login and a comprehensive admin panel for managing school content, admissions, staff, events, and gallery.",
+    "primary_languages": ["Swahili", "English"],
+    "user_types": ["Public Users", "Registered Users", "Admin Users"],
+    "main_features": [
+      "News/Announcements Management",
+      "Student Admissions Processing",
+      "Staff Directory",
+      "Event Calendar",
+      "Photo Gallery",
+      "Contact Form",
+      "User Account Management",
+      "Admin Dashboard",
+      "Multi-table Database"
+    ]
+  },
+  "database_schema": {
+    "database_name": "aljumahtz_school",
+    "tables": [
+      {
+        "name": "news",
+        "purpose": "Store school announcements and news articles",
+        "primary_key": "id",
+        "columns": [
+          "id (INT, AUTO_INCREMENT)",
+          "title (VARCHAR 255)",
+          "content (LONGTEXT)",
+          "excerpt (VARCHAR 500)",
+          "image_path (VARCHAR 255)",
+          "date_posted (DATETIME)",
+          "date_modified (DATETIME)",
+          "author (VARCHAR 100)",
+          "status (ENUM: published, draft, archived)",
+          "created_at (TIMESTAMP)",
+          "updated_at (TIMESTAMP)"
+        ],
+        "indexes": ["idx_news_status", "idx_news_date"],
+        "foreign_keys": []
+      },
+      {
+        "name": "admissions",
+        "purpose": "Store student admission applications",
+        "primary_key": "id",
+        "columns": [
+          "id (INT, AUTO_INCREMENT)",
+          "first_name (VARCHAR 100)",
+          "middle_name (VARCHAR 100)",
+          "last_name (VARCHAR 100)",
+          "email (VARCHAR 100)",
+          "phone (VARCHAR 20)",
+          "parent_phone (VARCHAR 20)",
+          "parent_email (VARCHAR 100)",
+          "parent_name (VARCHAR 100)",
+          "date_of_birth (DATE)",
+          "grade (ENUM: pre-primary, primary, secondary)",
+          "class_level (INT)",
+          "address (TEXT)",
+          "previous_school (VARCHAR 255)",
+          "application_date (DATETIME)",
+          "status (ENUM: pending, approved, rejected)",
+          "created_at (TIMESTAMP)",
+          "updated_at (TIMESTAMP)"
+        ],
+        "indexes": ["idx_admissions_status", "idx_admissions_date"],
+        "foreign_keys": []
+      },
+      {
+        "name": "staff",
+        "purpose": "Store school staff and teacher information",
+        "primary_key": "id",
+        "columns": [
+          "id (INT, AUTO_INCREMENT)",
+          "first_name (VARCHAR 100)",
+          "last_name (VARCHAR 100)",
+          "email (VARCHAR 100)",
+          "phone (VARCHAR 20)",
+          "position (VARCHAR 100)",
+          "department (VARCHAR 100)",
+          "qualification (VARCHAR 255)",
+          "image_path (VARCHAR 255)",
+          "bio (TEXT)",
+          "hire_date (DATE)",
+          "status (ENUM: active, inactive)",
+          "created_at (TIMESTAMP)",
+          "updated_at (TIMESTAMP)"
+        ],
+        "indexes": ["idx_staff_status"],
+        "foreign_keys": []
+      },
+      {
+        "name": "students",
+        "purpose": "Store enrolled student information",
+        "primary_key": "id",
+        "columns": [
+          "id (INT, AUTO_INCREMENT)",
+          "admission_id (INT)",
+          "first_name (VARCHAR 100)",
+          "last_name (VARCHAR 100)",
+          "email (VARCHAR 100)",
+          "date_of_birth (DATE)",
+          "grade (ENUM: pre-primary, primary, secondary)",
+          "class_level (INT)",
+          "enrollment_number (VARCHAR 50, UNIQUE)",
+          "photo_path (VARCHAR 255)",
+          "status (ENUM: active, inactive, graduated)",
+          "created_at (TIMESTAMP)",
+          "updated_at (TIMESTAMP)"
+        ],
+        "indexes": ["idx_students_grade"],
+        "foreign_keys": ["admission_id → admissions.id"]
+      },
+      {
+        "name": "subjects",
+        "purpose": "Store school subjects/courses offered",
+        "primary_key": "id",
+        "columns": [
+          "id (INT, AUTO_INCREMENT)",
+          "name (VARCHAR 100)",
+          "code (VARCHAR 20, UNIQUE)",
+          "description (TEXT)",
+          "grade_level (VARCHAR 50)",
+          "created_at (TIMESTAMP)",
+          "updated_at (TIMESTAMP)"
+        ],
+        "indexes": [],
+        "foreign_keys": []
+      },
+      {
+        "name": "gallery",
+        "purpose": "Store school photo gallery images",
+        "primary_key": "id",
+        "columns": [
+          "id (INT, AUTO_INCREMENT)",
+          "title (VARCHAR 255)",
+          "description (TEXT)",
+          "image_path (VARCHAR 255)",
+          "category (VARCHAR 100)",
+          "event_date (DATE)",
+          "upload_date (DATETIME)",
+          "created_at (TIMESTAMP)",
+          "updated_at (TIMESTAMP)"
+        ],
+        "indexes": ["idx_gallery_category"],
+        "foreign_keys": []
+      },
+      {
+        "name": "contact_messages",
+        "purpose": "Store contact form submissions from website visitors",
+        "primary_key": "id",
+        "columns": [
+          "id (INT, AUTO_INCREMENT)",
+          "name (VARCHAR 100)",
+          "email (VARCHAR 100)",
+          "phone (VARCHAR 20)",
+          "subject (VARCHAR 255)",
+          "message (LONGTEXT)",
+          "message_date (DATETIME)",
+          "status (ENUM: new, read, responded)",
+          "created_at (TIMESTAMP)"
+        ],
+        "indexes": ["idx_contact_status"],
+        "foreign_keys": []
+      },
+      {
+        "name": "events",
+        "purpose": "Store school events and calendar",
+        "primary_key": "id",
+        "columns": [
+          "id (INT, AUTO_INCREMENT)",
+          "title (VARCHAR 255)",
+          "description (TEXT)",
+          "event_date (DATE)",
+          "event_time (TIME)",
+          "location (VARCHAR 255)",
+          "image_path (VARCHAR 255)",
+          "organizer (VARCHAR 100)",
+          "status (ENUM: upcoming, ongoing, completed)",
+          "created_at (TIMESTAMP)",
+          "updated_at (TIMESTAMP)"
+        ],
+        "indexes": ["idx_events_date"],
+        "foreign_keys": []
+      },
+      {
+        "name": "admin_users",
+        "purpose": "Store admin panel user accounts",
+        "primary_key": "id",
+        "columns": [
+          "id (INT, AUTO_INCREMENT)",
+          "username (VARCHAR 50, UNIQUE)",
+          "email (VARCHAR 100, UNIQUE)",
+          "password (VARCHAR 255)",
+          "first_name (VARCHAR 100)",
+          "last_name (VARCHAR 100)",
+          "role (ENUM: admin, editor, moderator)",
+          "status (ENUM: active, inactive)",
+          "last_login (DATETIME)",
+          "created_at (TIMESTAMP)",
+          "updated_at (TIMESTAMP)"
+        ],
+        "indexes": [],
+        "foreign_keys": [],
+        "default_user": {
+          "username": "admin",
+          "password": "admin123",
+          "email": "admin@aljumahtz.school",
+          "role": "admin",
+          "note": "CHANGE PASSWORD IMMEDIATELY AFTER FIRST LOGIN"
+        }
+      },
+      {
+        "name": "users",
+        "purpose": "Store regular user/parent accounts",
+        "primary_key": "id",
+        "columns": [
+          "id (INT, AUTO_INCREMENT)",
+          "first_name (VARCHAR)",
+          "last_name (VARCHAR)",
+          "email (VARCHAR, UNIQUE)",
+          "username (VARCHAR, UNIQUE)",
+          "password (VARCHAR)",
+          "phone (VARCHAR)",
+          "status (ENUM: active, inactive)",
+          "created_at (TIMESTAMP)",
+          "updated_at (TIMESTAMP)"
+        ],
+        "indexes": [],
+        "foreign_keys": []
+      }
+    ],
+    "table_relationships": {
+      "admissions → students": "One admission can create one student (via admission_id)",
+      "news": "Standalone, no foreign keys",
+      "staff": "Standalone, no foreign keys",
+      "gallery": "Standalone, no foreign keys",
+      "events": "Standalone, no foreign keys",
+      "contact_messages": "Standalone, no foreign keys",
+      "subjects": "Standalone, not yet integrated with students/staff",
+      "admin_users": "Admin panel user management",
+      "users": "Public portal user management (separate from admin_users)"
+    }
+  },
+  "page_inventory": {
+    "public_pages": [
+      {
+        "filename": "index.html",
+        "path": "/",
+        "purpose": "Home page with hero slider and school information",
+        "type": "Static HTML with embedded navigation",
+        "accessible_to": "Everyone",
+        "navigation_links": [
+          "admissions.php",
+          "news.php",
+          "staff.php",
+          "gallery.php",
+          "events.php",
+          "user/login.php",
+          "register.php",
+          "login.php"
+        ]
+      },
+      {
+        "filename": "news.php",
+        "path": "/news.php",
+        "purpose": "Display published news articles with pagination",
+        "type": "Dynamic PHP - READ from database",
+        "accessible_to": "Everyone",
+        "database_reads": ["news (WHERE status = 'published')"],
+        "parameters": ["page (for pagination)"],
+        "links_to": ["news-detail.php?id={id}"],
+        "features": ["Pagination (6 per page)", "Sorting by date"]
+      },
+      {
+        "filename": "news-detail.php",
+        "path": "/news-detail.php",
+        "purpose": "Display single news article in full",
+        "type": "Dynamic PHP - READ from database",
+        "accessible_to": "Everyone",
+        "database_reads": ["news (WHERE id = ? AND status = 'published')"],
+        "parameters": ["id (news article ID)"],
+        "required_param": true
+      },
+      {
+        "filename": "admissions.php",
+        "path": "/admissions.php",
+        "purpose": "Display and process student admission form",
+        "type": "Dynamic PHP - READ/WRITE",
+        "accessible_to": "Everyone",
+        "database_writes": ["admissions (INSERT)"],
+        "form_fields": [
+          "first_name",
+          "middle_name",
+          "last_name",
+          "email",
+          "phone",
+          "parent_name",
+          "parent_email",
+          "parent_phone",
+          "date_of_birth",
+          "grade",
+          "class_level",
+          "previous_school",
+          "address"
+        ],
+        "validation": "Basic server-side validation",
+        "success_message": "Application submitted successfully"
+      },
+      {
+        "filename": "staff.php",
+        "path": "/staff.php",
+        "purpose": "Display school staff directory",
+        "type": "Dynamic PHP - READ from database",
+        "accessible_to": "Everyone",
+        "database_reads": ["staff (WHERE status = 'active')"],
+        "features": ["Sorted by position and last name", "Staff cards with photos and bios"]
+      },
+      {
+        "filename": "gallery.php",
+        "path": "/gallery.php",
+        "purpose": "Display school photo gallery with category filtering",
+        "type": "Dynamic PHP - READ from database",
+        "accessible_to": "Everyone",
+        "database_reads": ["gallery (all or filtered by category)"],
+        "parameters": ["category (optional filter)"],
+        "features": ["Category filtering", "Modal lightbox viewer", "Gallery grid layout"]
+      },
+      {
+        "filename": "events.php",
+        "path": "/events.php",
+        "purpose": "Display upcoming school events calendar",
+        "type": "Dynamic PHP - READ from database",
+        "accessible_to": "Everyone",
+        "database_reads": ["events (ORDER BY event_date ASC)"],
+        "features": ["Event cards with dates", "Sorted chronologically"]
+      },
+      {
+        "filename": "register.php",
+        "path": "/register.php",
+        "purpose": "User registration form for public portal",
+        "type": "Dynamic PHP - READ/WRITE",
+        "accessible_to": "Unauthenticated visitors only",
+        "database_writes": ["users (INSERT)"],
+        "database_reads": ["users (to check if username/email exists)"],
+        "form_fields": [
+          "first_name",
+          "last_name",
+          "email",
+          "username",
+          "password",
+          "confirm_password",
+          "phone"
+        ],
+        "validation": [
+          "All required fields",
+          "Password match",
+          "Minimum 6 characters password",
+          "Unique username",
+          "Unique email"
+        ],
+        "password_hashing": "bcrypt (PASSWORD_BCRYPT)",
+        "redirect_on_success": "user/login.php (after 2 seconds)"
+      },
+      {
+        "filename": "login.php",
+        "path": "/login.php",
+        "purpose": "Admin login page",
+        "type": "Dynamic PHP - Authentication",
+        "accessible_to": "Admin users (or unauthenticated)",
+        "database_reads": ["admin_users (WHERE username = ?)"],
+        "form_fields": ["username", "password"],
+        "password_verification": "bcrypt password_verify()",
+        "session_variables": [
+          "admin_id",
+          "admin_username",
+          "admin_name",
+          "admin_role"
+        ],
+        "updates": ["admin_users.last_login"],
+        "redirect_on_success": "admin/dashboard.php"
+      },
+      {
+        "filename": "logout.php",
+        "path": "/logout.php",
+        "purpose": "Admin logout",
+        "type": "Utility - Session Destruction",
+        "accessible_to": "Authenticated admin users",
+        "action": ["session_destroy()", "redirect to login.php"]
+      }
+    ],
+    "user_portal_pages": [
+      {
+        "filename": "user/login.php",
+        "path": "/user/login.php",
+        "purpose": "User/Parent portal login",
+        "type": "Dynamic PHP - Authentication",
+        "accessible_to": "Unauthenticated users",
+        "database_reads": ["users (WHERE username = ?)"],
+        "form_fields": ["username", "password"],
+        "validation": [
+          "Username exists",
+          "Password correct (bcrypt)",
+          "Account status is 'active'"
+        ],
+        "session_variables": ["user_id", "username"],
+        "redirect_on_success": "dashboard.php"
+      },
+      {
+        "filename": "user/dashboard.php",
+        "path": "/user/dashboard.php",
+        "purpose": "User/Parent dashboard showing their applications",
+        "type": "Dynamic PHP - READ from database",
+        "accessible_to": "Authenticated users only",
+        "authentication_check": "if (!isset($_SESSION['user_id']))",
+        "database_reads": [
+          "users (WHERE id = ?)",
+          "admissions (WHERE email = ? - limit 5)",
+          "COUNT(*) admissions (WHERE email = ?)"
+        ],
+        "displays": [
+          "User profile info",
+          "Application statistics (total, approved, pending)",
+          "Recent applications list"
+        ],
+        "links_to": ["profile.php", "logout.php"]
+      },
+      {
+        "filename": "user/profile.php",
+        "path": "/user/profile.php",
+        "purpose": "User/Parent profile editing",
+        "type": "Dynamic PHP - READ/WRITE",
+        "accessible_to": "Authenticated users only",
+        "database_reads": ["users (WHERE id = ?)"],
+        "database_writes": ["users (UPDATE)"],
+        "editable_fields": [
+          "first_name",
+          "last_name",
+          "email",
+          "phone"
+        ],
+        "success_message": "Wasifu umebadilishwa! (Profile updated!)"
+      },
+      {
+        "filename": "user/logout.php",
+        "path": "/user/logout.php",
+        "purpose": "User logout",
+        "type": "Utility - Session Destruction",
+        "action": ["session_destroy()", "redirect to login.php"]
+      },
+      {
+        "filename": "user/settings.php",
+        "path": "/user/settings.php",
+        "purpose": "User settings (password change, preferences)",
+        "type": "Dynamic PHP - Utility",
+        "note": "File exists but may not be fully implemented"
+      }
+    ],
+    "admin_pages": [
+      {
+        "filename": "admin/dashboard.php",
+        "path": "/admin/dashboard.php",
+        "purpose": "Admin main dashboard with statistics",
+        "type": "Dynamic PHP - READ from database",
+        "accessible_to": "Admin users only",
+        "authentication_check": "if (!isset($_SESSION['admin_id']))",
+        "database_reads": [
+          "COUNT(*) FROM news",
+          "COUNT(*) FROM admissions",
+          "COUNT(*) FROM staff",
+          "COUNT(*) FROM events",
+          "COUNT(*) FROM contact_messages (WHERE status = 'new')",
+          "admissions (ORDER BY application_date DESC LIMIT 5)"
+        ],
+        "displays": [
+          "Statistics cards (news, admissions, staff, events, contacts)",
+          "Recent applications list",
+          "Navigation sidebar with admin menu"
+        ],
+        "navigation_menu": [
+          "Dashboard",
+          "Manage News",
+          "Manage Admissions",
+          "Manage Staff",
+          "Manage Events",
+          "Manage Gallery",
+          "Contact Messages",
+          "Manage Users",
+          "Settings",
+          "Logout"
+        ]
+      },
+      {
+        "filename": "admin/news-manage.php",
+        "path": "/admin/news-manage.php",
+        "purpose": "List and manage all news articles",
+        "type": "Dynamic PHP - READ with delete capability",
+        "accessible_to": "Admin users only",
+        "database_reads": ["news (ORDER BY date_posted DESC)"],
+        "database_writes": ["news (DELETE)"],
+        "delete_trigger": "GET parameter ?delete={id}",
+        "displays": ["Table of all news with actions (Edit, Delete)"],
+        "links_to": ["news-add.php?id={id}", "news-add.php"]
+      },
+      {
+        "filename": "admin/news-add.php",
+        "path": "/admin/news-add.php",
+        "purpose": "Add or edit news articles",
+        "type": "Dynamic PHP - READ/WRITE",
+        "accessible_to": "Admin users only",
+        "database_reads": ["news (WHERE id = ?)"],
+        "database_writes": [
+          "news (INSERT or UPDATE)"
+        ],
+        "parameters": ["id (optional - if editing)"],
+        "form_fields": [
+          "title",
+          "content",
+          "excerpt",
+          "image_path",
+          "status (published/draft/archived)"
+        ],
+        "auto_fields": ["author (from session)", "date_posted", "date_modified"],
+        "success_messages": {
+          "add": "Matangazo yameongezwa! (News added!)",
+          "edit": "Matangazo yasoma! (News updated!)"
+        }
+      },
+      {
+        "filename": "admin/news-edit.php",
+        "path": "/admin/news-edit.php",
+        "purpose": "Edit existing news (alternate entry point)",
+        "type": "Dynamic PHP - Utility/Redirect",
+        "note": "Likely redirects to news-add.php?id={id}"
+      },
+      {
+        "filename": "admin/admissions-manage.php",
+        "path": "/admin/admissions-manage.php",
+        "purpose": "List and manage student admission applications",
+        "type": "Dynamic PHP - READ with status updates",
+        "accessible_to": "Admin users only",
+        "database_reads": ["admissions (ORDER BY application_date DESC)"],
+        "database_writes": ["admissions (UPDATE status)"],
+        "write_triggers": [
+          "GET ?approve={id} → status = 'approved'",
+          "GET ?reject={id} → status = 'rejected'"
+        ],
+        "displays": [
+          "Table of admissions applications",
+          "Application details (student info, parent info, status)",
+          "Action buttons (Approve, Reject)"
+        ]
+      },
+      {
+        "filename": "admin/staff-manage.php",
+        "path": "/admin/staff-manage.php",
+        "purpose": "List and manage staff members",
+        "type": "Dynamic PHP - READ with delete capability",
+        "accessible_to": "Admin users only",
+        "database_reads": ["staff (ORDER BY position, last_name)"],
+        "database_writes": ["staff (DELETE)"],
+        "delete_trigger": "GET ?delete={id}",
+        "displays": ["Table of staff with photos and actions (Edit, Delete)"],
+        "links_to": ["staff-add.php?id={id}", "staff-add.php"]
+      },
+      {
+        "filename": "admin/staff-add.php",
+        "path": "/admin/staff-add.php",
+        "purpose": "Add or edit staff members",
+        "type": "Dynamic PHP - READ/WRITE",
+        "accessible_to": "Admin users only",
+        "database_reads": ["staff (WHERE id = ?)"],
+        "database_writes": ["staff (INSERT or UPDATE)"],
+        "parameters": ["id (optional)"],
+        "form_fields": [
+          "first_name",
+          "last_name",
+          "position",
+          "department",
+          "email",
+          "phone",
+          "qualification",
+          "bio",
+          "image_path",
+          "status (active/inactive)"
+        ],
+        "success_messages": {
+          "add": "Mwalimu yameongezwa! (Staff added!)",
+          "edit": "Mwalimu yasoma! (Staff updated!)"
+        }
+      },
+      {
+        "filename": "admin/staff-edit.php",
+        "path": "/admin/staff-edit.php",
+        "purpose": "Edit existing staff (alternate entry)",
+        "type": "Dynamic PHP - Utility/Redirect",
+        "note": "Likely redirects to staff-add.php?id={id}"
+      },
+      {
+        "filename": "admin/events-manage.php",
+        "path": "/admin/events-manage.php",
+        "purpose": "List and manage events",
+        "type": "Dynamic PHP - READ with delete capability",
+        "accessible_to": "Admin users only",
+        "database_reads": ["events (ORDER BY event_date DESC)"],
+        "database_writes": ["events (DELETE)"],
+        "delete_trigger": "GET ?delete={id}",
+        "displays": ["Table of events with actions"]
+      },
+      {
+        "filename": "admin/event-add.php",
+        "path": "/admin/event-add.php",
+        "purpose": "Add or edit events",
+        "type": "Dynamic PHP - READ/WRITE",
+        "accessible_to": "Admin users only",
+        "form_fields": [
+          "title",
+          "description",
+          "event_date",
+          "event_time",
+          "location",
+          "organizer",
+          "image_path",
+          "status (upcoming/ongoing/completed)"
+        ],
+        "success_messages": {
+          "add": "Tukio limeongezwa! (Event added!)",
+          "edit": "Tukio yasoma! (Event updated!)"
+        }
+      },
+      {
+        "filename": "admin/event-edit.php",
+        "path": "/admin/event-edit.php",
+        "purpose": "Edit existing event (alternate entry)",
+        "type": "Dynamic PHP - Utility/Redirect"
+      },
+      {
+        "filename": "admin/gallery-manage.php",
+        "path": "/admin/gallery-manage.php",
+        "purpose": "List and manage gallery photos",
+        "type": "Dynamic PHP - READ with delete capability",
+        "accessible_to": "Admin users only",
+        "database_reads": ["gallery (ORDER BY upload_date DESC)"],
+        "database_writes": ["gallery (DELETE)"],
+        "displays": ["Gallery grid with photo management actions"]
+      },
+      {
+        "filename": "admin/photo-add.php",
+        "path": "/admin/photo-add.php",
+        "purpose": "Add or edit gallery photos",
+        "type": "Dynamic PHP - READ/WRITE",
+        "accessible_to": "Admin users only",
+        "form_fields": [
+          "title",
+          "image_path",
+          "description",
+          "category",
+          "event_date"
+        ],
+        "success_messages": {
+          "add": "Picha limeongezwa! (Photo added!)",
+          "edit": "Picha yasoma! (Photo updated!)"
+        }
+      },
+      {
+        "filename": "admin/photo-edit.php",
+        "path": "/admin/photo-edit.php",
+        "purpose": "Edit existing photo (alternate entry)",
+        "type": "Dynamic PHP - Utility/Redirect"
+      },
+      {
+        "filename": "admin/contacts.php",
+        "path": "/admin/contacts.php",
+        "purpose": "View and manage contact form messages",
+        "type": "Dynamic PHP - READ with status updates",
+        "accessible_to": "Admin users only",
+        "database_reads": ["contact_messages (ORDER BY message_date DESC)"],
+        "database_writes": [
+          "contact_messages (UPDATE status, DELETE)"
+        ],
+        "write_triggers": [
+          "GET ?mark_read={id} → status = 'read'",
+          "GET ?delete={id} → DELETE"
+        ],
+        "displays": ["Table of contact messages with status indicators"]
+      },
+      {
+        "filename": "admin/users-manage.php",
+        "path": "/admin/users-manage.php",
+        "purpose": "Manage regular user accounts",
+        "type": "Dynamic PHP - READ/WRITE with POST actions",
+        "accessible_to": "Admin users only",
+        "database_reads": [
+          "users (ORDER BY created_at DESC)",
+          "COUNT(*) total users",
+          "COUNT(*) active users",
+          "COUNT(*) inactive users"
+        ],
+        "database_writes": [
+          "users (UPDATE status or DELETE)"
+        ],
+        "post_actions": [
+          "action=toggle_status → toggle between active/inactive",
+          "action=delete_user → DELETE user"
+        ],
+        "displays": [
+          "Statistics cards (total, active, inactive)",
+          "User table with status and actions"
+        ]
+      },
+      {
+        "filename": "admin/settings.php",
+        "path": "/admin/settings.php",
+        "purpose": "Admin settings and password change",
+        "type": "Dynamic PHP - READ/WRITE",
+        "accessible_to": "Admin users only",
+        "database_reads": ["admin_users (WHERE id = ?)"],
+        "database_writes": ["admin_users (UPDATE password)"],
+        "form_fields": [
+          "current_password",
+          "new_password",
+          "confirm_password"
+        ],
+        "post_action": "action=change_password",
+        "validation": [
+          "Current password verification",
+          "New password match",
+          "Minimum 6 characters",
+          "bcrypt password hashing"
+        ],
+        "success_message": "Neno la siri limebadilishwa! (Password changed!)"
+      }
+    ],
+    "utility_pages": [
+      {
+        "filename": "php-test.php",
+        "purpose": "PHP version and configuration testing"
+      },
+      {
+        "filename": "setup-database.php",
+        "purpose": "Database setup/initialization script"
+      },
+      {
+        "filename": "setup-test-users.php",
+        "purpose": "Create test users for development"
+      },
+      {
+        "filename": "test-system.php",
+        "purpose": "System functionality testing"
+      },
+      {
+        "filename": "test-login-flow.php",
+        "purpose": "Login flow testing"
+      },
+      {
+        "filename": "verify-database.php",
+        "purpose": "Database connection verification"
+      },
+      {
+        "filename": "login-testing-guide.php",
+        "purpose": "Testing documentation"
+      },
+      {
+        "filename": "start.php",
+        "purpose": "Application startup/initialization"
+      }
+    ]
+  },
+  "authentication_flows": {
+    "admin_authentication": {
+      "entry_point": "login.php",
+      "table": "admin_users",
+      "flow": [
+        "User submits username and password via POST",
+        "Query admin_users WHERE username = ? AND status = 'active'",
+        "Verify password using bcrypt password_verify()",
+        "If verified: Create session variables and redirect to admin/dashboard.php",
+        "If failed: Display error message 'Jina la mtumiaji au neno la siri silioko sahihi'"
+      ],
+      "session_variables": {
+        "admin_id": "User ID",
+        "admin_username": "Username",
+        "admin_name": "First name",
+        "admin_role": "Role (admin/editor/moderator)"
+      ],
+      "updates": ["admin_users.last_login = NOW()"],
+      "logout": "logout.php → session_destroy() → redirect to login.php",
+      "protection": "All admin pages check: if (!isset($_SESSION['admin_id'])) redirect to login.php"
+    },
+    "user_authentication": {
+      "entry_point": "register.php and user/login.php",
+      "table": "users",
+      "registration_flow": [
+        "User fills registration form (first_name, last_name, email, username, password, phone)",
+        "Validation: all fields required, passwords match, min 6 chars",
+        "Check for duplicate username in users table",
+        "Check for duplicate email in users table",
+        "Hash password with PASSWORD_BCRYPT",
+        "INSERT into users table with status = 'active'",
+        "Display success message and redirect to user/login.php after 2 seconds"
+      ],
+      "login_flow": [
+        "User submits username and password via POST",
+        "Query users WHERE username = ?",
+        "Verify password using password_verify() and check status = 'active'",
+        "If verified: Create session variables and redirect to user/dashboard.php",
+        "If failed: Display error message"
+      ],
+      "session_variables": {
+        "user_id": "User ID",
+        "username": "Username"
+      },
+      "logout": "user/logout.php → session_destroy() → redirect to user/login.php",
+      "protection": "User pages check: if (!isset($_SESSION['user_id'])) redirect to user/login.php",
+      "default_status": "active (users can login immediately)"
+    }
+  },
+  "form_submissions_and_data_flow": {
+    "public_forms": [
+      {
+        "form_name": "Student Admission Form",
+        "page": "admissions.php",
+        "method": "POST",
+        "destination_table": "admissions",
+        "action": "INSERT",
+        "fields": 13,
+        "validation": "Basic server-side",
+        "success_flow": "Display success message (no redirect)",
+        "database_table": "admissions"
+      },
+      {
+        "form_name": "User Registration Form",
+        "page": "register.php",
+        "method": "POST",
+        "destination_table": "users",
+        "action": "INSERT",
+        "fields": 7,
+        "validation": "Email/username duplicate check, password validation",
+        "success_flow": "Success message → 2 second refresh → redirect to user/login.php",
+        "password_hashing": "PASSWORD_BCRYPT",
+        "duplicate_checks": ["username", "email"]
+      }
+    ],
+    "user_authenticated_forms": [
+      {
+        "form_name": "Profile Update Form",
+        "page": "user/profile.php",
+        "method": "POST",
+        "destination_table": "users",
+        "action": "UPDATE",
+        "fields": ["first_name", "last_name", "email", "phone"],
+        "where_clause": "id = {$_SESSION['user_id']}",
+        "success_message": "Wasifu umebadilishwa!"
+      }
+    ],
+    "admin_forms": [
+      {
+        "form_name": "News Add/Edit Form",
+        "page": "admin/news-add.php",
+        "method": "POST",
+        "destination_table": "news",
+        "action": "INSERT or UPDATE",
+        "fields": [
+          "title",
+          "content",
+          "excerpt",
+          "image_path",
+          "status"
+        ],
+        "parameters": ["id (optional for edit)"],
+        "auto_generated": ["author (from $_SESSION['admin_name'])", "date_posted", "date_modified"]
+      },
+      {
+        "form_name": "Staff Add/Edit Form",
+        "page": "admin/staff-add.php",
+        "method": "POST",
+        "destination_table": "staff",
+        "action": "INSERT or UPDATE",
+        "fields": [
+          "first_name",
+          "last_name",
+          "position",
+          "department",
+          "email",
+          "phone",
+          "qualification",
+          "bio",
+          "image_path",
+          "status"
+        ]
+      },
+      {
+        "form_name": "Event Add/Edit Form",
+        "page": "admin/event-add.php",
+        "method": "POST",
+        "destination_table": "events",
+        "action": "INSERT or UPDATE",
+        "fields": [
+          "title",
+          "description",
+          "event_date",
+          "event_time",
+          "location",
+          "organizer",
+          "image_path",
+          "status"
+        ]
+      },
+      {
+        "form_name": "Photo Add/Edit Form",
+        "page": "admin/photo-add.php",
+        "method": "POST",
+        "destination_table": "gallery",
+        "action": "INSERT or UPDATE",
+        "fields": [
+          "title",
+          "image_path",
+          "description",
+          "category",
+          "event_date"
+        ]
+      },
+      {
+        "form_name": "User Status Toggle Form",
+        "page": "admin/users-manage.php",
+        "method": "POST",
+        "destination_table": "users",
+        "action": "UPDATE status",
+        "post_action": "action=toggle_status",
+        "operation": "Toggle between active and inactive"
+      },
+      {
+        "form_name": "User Delete Form",
+        "page": "admin/users-manage.php",
+        "method": "POST",
+        "destination_table": "users",
+        "action": "DELETE",
+        "post_action": "action=delete_user"
+      },
+      {
+        "form_name": "Admin Password Change Form",
+        "page": "admin/settings.php",
+        "method": "POST",
+        "destination_table": "admin_users",
+        "action": "UPDATE password",
+        "post_action": "action=change_password",
+        "validation": [
+          "Current password verification",
+          "New password confirmation",
+          "Minimum 6 characters"
+        ],
+        "password_hashing": "PASSWORD_BCRYPT"
+      }
+    ],
+    "admin_action_links": [
+      {
+        "action": "Delete News",
+        "page": "admin/news-manage.php",
+        "method": "GET",
+        "trigger": "?delete={id}",
+        "destination_table": "news",
+        "operation": "DELETE",
+        "redirect": "news-manage.php"
+      },
+      {
+        "action": "Approve Admission",
+        "page": "admin/admissions-manage.php",
+        "method": "GET",
+        "trigger": "?approve={id}",
+        "destination_table": "admissions",
+        "operation": "UPDATE status = 'approved'",
+        "redirect": "same page"
+      },
+      {
+        "action": "Reject Admission",
+        "page": "admin/admissions-manage.php",
+        "method": "GET",
+        "trigger": "?reject={id}",
+        "destination_table": "admissions",
+        "operation": "UPDATE status = 'rejected'",
+        "redirect": "same page"
+      },
+      {
+        "action": "Delete Staff",
+        "page": "admin/staff-manage.php",
+        "method": "GET",
+        "trigger": "?delete={id}",
+        "destination_table": "staff",
+        "operation": "DELETE"
+      },
+      {
+        "action": "Delete Event",
+        "page": "admin/events-manage.php",
+        "method": "GET",
+        "trigger": "?delete={id}",
+        "destination_table": "events",
+        "operation": "DELETE"
+      },
+      {
+        "action": "Delete Gallery Photo",
+        "page": "admin/gallery-manage.php",
+        "method": "GET",
+        "trigger": "?delete={id}",
+        "destination_table": "gallery",
+        "operation": "DELETE"
+      },
+      {
+        "action": "Mark Contact Message as Read",
+        "page": "admin/contacts.php",
+        "method": "GET",
+        "trigger": "?mark_read={id}",
+        "destination_table": "contact_messages",
+        "operation": "UPDATE status = 'read'"
+      },
+      {
+        "action": "Delete Contact Message",
+        "page": "admin/contacts.php",
+        "method": "GET",
+        "trigger": "?delete={id}",
+        "destination_table": "contact_messages",
+        "operation": "DELETE"
+      }
+    ]
+  },
+  "page_redirects": {
+    "authentication_redirects": [
+      {
+        "trigger": "Successful admin login",
+        "from": "login.php",
+        "to": "admin/dashboard.php",
+        "method": "header('Location: admin/dashboard.php')"
+      },
+      {
+        "trigger": "Successful user registration",
+        "from": "register.php",
+        "to": "user/login.php",
+        "method": "header('Refresh: 2; URL=user/login.php')",
+        "delay": "2 seconds"
+      },
+      {
+        "trigger": "Successful user login",
+        "from": "user/login.php",
+        "to": "user/dashboard.php",
+        "method": "header('Location: dashboard.php')"
+      },
+      {
+        "trigger": "User already logged in (tries to login again)",
+        "from": "user/login.php",
+        "to": "user/dashboard.php",
+        "method": "header('Location: dashboard.php')"
+      },
+      {
+        "trigger": "Admin logout",
+        "from": "logout.php",
+        "to": "login.php",
+        "method": "header('Location: login.php')"
+      },
+      {
+        "trigger": "User logout",
+        "from": "user/logout.php",
+        "to": "user/login.php",
+        "method": "header('Location: login.php')"
+      },
+      {
+        "trigger": "Unauthenticated admin access attempt",
+        "from": "any admin page",
+        "to": "login.php",
+        "method": "header('Location: ../login.php')",
+        "condition": "if (!isset($_SESSION['admin_id']))"
+      },
+      {
+        "trigger": "Unauthenticated user access attempt",
+        "from": "any user page",
+        "to": "user/login.php",
+        "method": "header('Location: login.php')",
+        "condition": "if (!isset($_SESSION['user_id']))"
+      }
+    ],
+    "action_redirects": [
+      {
+        "trigger": "Delete news",
+        "from": "admin/news-manage.php?delete={id}",
+        "to": "admin/news-manage.php",
+        "method": "DELETE then redirect"
+      },
+      {
+        "trigger": "Approve/Reject admission",
+        "from": "admin/admissions-manage.php?approve/reject={id}",
+        "to": "same page (no redirect)",
+        "method": "UPDATE then reload page"
+      },
+      {
+        "trigger": "Delete staff",
+        "from": "admin/staff-manage.php?delete={id}",
+        "to": "admin/staff-manage.php",
+        "method": "DELETE then redirect"
+      },
+      {
+        "trigger": "Delete event",
+        "from": "admin/events-manage.php?delete={id}",
+        "to": "admin/events-manage.php",
+        "method": "DELETE then redirect"
+      },
+      {
+        "trigger": "Delete gallery photo",
+        "from": "admin/gallery-manage.php?delete={id}",
+        "to": "admin/gallery-manage.php",
+        "method": "DELETE then redirect"
+      },
+      {
+        "trigger": "Delete contact message",
+        "from": "admin/contacts.php?delete={id}",
+        "to": "admin/contacts.php",
+        "method": "DELETE then redirect"
+      }
+    ]
+  },
+  "data_relationships": {
+    "user_application_flow": [
+      "User registers at register.php → INSERT into users table → Redirected to user/login.php",
+      "User logs in at user/login.php → Authenticated and sent to user/dashboard.php",
+      "User can submit admission application at admissions.php → INSERT into admissions table with user email",
+      "User dashboard displays admissions WHERE email = user.email",
+      "Admin reviews admission at admin/admissions-manage.php",
+      "Admin can approve/reject admission → UPDATE admissions.status",
+      "Admin can view approved admissions linked to students table (via admission_id)"
+    ],
+    "admin_content_management": [
+      "Admin can add/edit news → news table (READ/WRITE)",
+      "Admin can add/edit staff → staff table (READ/WRITE)",
+      "Admin can add/edit events → events table (READ/WRITE)",
+      "Admin can add/edit gallery → gallery table (READ/WRITE)",
+      "Admin can manage user accounts → users table (READ/WRITE)",
+      "Admin can view contact messages → contact_messages table (READ/UPDATE)",
+      "All admin changes reflected in public pages (news.php, staff.php, etc.)"
+    ],
+    "table_data_sources": {
+      "news": "Edited by admin at admin/news-add.php; Displayed at news.php and news-detail.php",
+      "staff": "Edited by admin at admin/staff-add.php; Displayed at staff.php",
+      "events": "Edited by admin at admin/event-add.php; Displayed at events.php",
+      "gallery": "Edited by admin at admin/photo-add.php; Displayed at gallery.php",
+      "admissions": "Submitted by public at admissions.php; Managed by admin at admin/admissions-manage.php; Viewed by users at user/dashboard.php",
+      "contact_messages": "Submitted by contact form (if implemented); Managed by admin at admin/contacts.php",
+      "users": "Registered at register.php; Managed by admin at admin/users-manage.php; Logged in at user/login.php",
+      "admin_users": "Only created in database; Logged in at login.php; Settings at admin/settings.php"
+    }
+  },
+  "potential_data_flow_gaps": {
+    "contact_form": {
+      "status": "NOT IMPLEMENTED",
+      "note": "contact_messages table exists but no public contact form page found",
+      "recommendation": "Create a contact.php page with form submission"
+    },
+    "students_table": {
+      "status": "NOT FULLY UTILIZED",
+      "note": "students table exists with foreign key to admissions but no admin interface to convert admissions to students",
+      "recommendation": "Create admin page to convert approved admissions to student records"
+    },
+    "subjects_table": {
+      "status": "NOT UTILIZED",
+      "note": "subjects table exists but no admin interface or display pages",
+      "recommendation": "Create admin and public pages for subjects management"
+    },
+    "user_applications_link": {
+      "status": "LOOSE COUPLING",
+      "note": "User dashboard looks up admissions by email matching, not by user_id foreign key",
+      "issue": "If user changes email, their previous applications won't display",
+      "recommendation": "Add user_id field to admissions table for proper foreign key relationship"
+    }
+  },
+  "security_observations": {
+    "positive": [
+      "Password hashing using bcrypt (PASSWORD_BCRYPT)",
+      "Session-based authentication",
+      "SQL prepared statements (some pages use them)",
+      "Basic validation on forms"
+    ],
+    "concerns": [
+      "Some direct database queries without prepared statements (potential SQL injection)",
+      "Default admin credentials hardcoded in database",
+      "No CSRF token protection",
+      "No input sanitization (htmlspecialchars used in output but not all places)",
+      "User dashboard queries use direct string interpolation in some places",
+      "No rate limiting on login attempts",
+      "No password requirements enforcement (only minimum length)"
+    ]
+  },
+  "configuration": {
+    "database_config_file": "config/db_config.php",
+    "settings": {
+      "DB_HOST": "localhost",
+      "DB_USER": "root",
+      "DB_PASSWORD": "(empty for XAMPP default)",
+      "DB_NAME": "aljumahtz_school",
+      "DB_CHARSET": "utf8mb4"
+    }
+  },
+  "file_structure_summary": {
+    "root_directory": "c:\\xampp\\htdocs\\alliy",
+    "key_folders": {
+      "admin": "Admin panel pages (17 files)",
+      "user": "User portal pages (5 files)",
+      "config": "Database configuration",
+      "includes": "Header/footer components",
+      "css": "Styling",
+      "js": "JavaScript functionality",
+      "imgs": "Images and media",
+      "database": "Database schema files"
+    },
+    "total_php_files": "40+",
+    "total_html_files": "2"
+  }
+}
